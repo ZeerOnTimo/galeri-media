@@ -1,30 +1,90 @@
-// Ambil elemen dari halaman
+// ---------- Elemen halaman ----------
 const pilihFolder = document.getElementById("pilihFolder");
 const grid = document.getElementById("grid");
-
-// Jalankan kode ini setiap kali pengguna memilih folder
-pilihFolder.addEventListener("change", () => {
-  grid.innerHTML = "";  // kosongkan grid dulu
-
-  // Ubah daftar file menjadi array, lalu sisakan yang berupa gambar
-  const files = Array.from(pilihFolder.files);
-  const gambar = files.filter((file) => file.type.startsWith("image/"));
-
-  console.log("Ditemukan " + gambar.length + " gambar");
-
-  // Untuk setiap gambar, buat elemen <img> dan masukkan ke grid
-  gambar.forEach((file) => {
-    const img = document.createElement("img");
-    img.src = URL.createObjectURL(file);  // alamat sementara untuk file lokal
-    img.alt = file.name;
-    grid.appendChild(img);
-  });
-});
-
-// Lightbox: tampilkan gambar besar saat gambar di grid diklik
 const lightbox = document.getElementById("lightbox");
 const lightboxGambar = document.getElementById("lightboxGambar");
 
+// ---------- Tampilkan gambar di grid ----------
+function tampilkanGambar(files, tambah = false) {
+  // Kosongkan grid hanya jika bukan mode "tambah"
+  if (!tambah) {
+    grid.innerHTML = "";
+  }
+
+  const gambar = files.filter((file) => file.type.startsWith("image/"));
+  console.log("Ditemukan " + gambar.length + " gambar");
+
+  gambar.forEach((file) => {
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    img.alt = file.name;
+    grid.appendChild(img);
+  });
+}
+
+// Pilih folder lewat tombol
+pilihFolder.addEventListener("change", () => {
+  tampilkanGambar(Array.from(pilihFolder.files));
+});
+
+// ---------- Drag and drop ----------
+function ambilFile(entri) {
+  return new Promise((resolve) => entri.file(resolve));
+}
+
+function bacaSatuBatch(pembaca) {
+  return new Promise((resolve) => pembaca.readEntries(resolve));
+}
+
+// Kumpulkan semua file dari sebuah file atau folder (termasuk subfolder)
+async function kumpulkanFile(entri) {
+  if (entri.isFile) {
+    return [await ambilFile(entri)];
+  }
+
+  const hasil = [];
+  const pembaca = entri.createReader();
+
+  // readEntries hanya memberi sebagian isi, jadi ulangi sampai habis
+  let batch = await bacaSatuBatch(pembaca);
+  while (batch.length > 0) {
+    for (const anak of batch) {
+      hasil.push(...(await kumpulkanFile(anak)));
+    }
+    batch = await bacaSatuBatch(pembaca);
+  }
+  return hasil;
+}
+
+// Wajib: cegah browser membuka file yang di-drop
+document.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  document.body.classList.add("sedang-drag");
+});
+
+document.addEventListener("dragleave", (e) => {
+  if (e.relatedTarget === null) {
+    document.body.classList.remove("sedang-drag");
+  }
+});
+
+document.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  document.body.classList.remove("sedang-drag");
+
+  // Ambil entri dulu sebelum ada "await" (kalau tidak, datanya hilang)
+  const entries = Array.from(e.dataTransfer.items)
+    .map((item) => item.webkitGetAsEntry())
+    .filter(Boolean);
+
+  const semuaFile = [];
+  for (const entri of entries) {
+    semuaFile.push(...(await kumpulkanFile(entri)));
+  }
+  tampilkanGambar(semuaFile, true);
+});
+
+// ---------- Lightbox ----------
 grid.addEventListener("click", (e) => {
   if (e.target.tagName === "IMG") {
     lightboxGambar.src = e.target.src;
@@ -33,12 +93,10 @@ grid.addEventListener("click", (e) => {
   }
 });
 
-// Klik di mana saja pada lapisan gelap untuk menutup
 lightbox.addEventListener("click", () => {
   lightbox.classList.add("tersembunyi");
 });
 
-// Tombol Esc juga menutup
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     lightbox.classList.add("tersembunyi");

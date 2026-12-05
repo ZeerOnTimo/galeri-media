@@ -7,6 +7,7 @@ body {
 #grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-auto-rows: 200px;
   gap: 12px;
   margin-top: 20px;
 }
@@ -39,4 +40,10 @@ body {
   max-width: 90vw;
   max-height: 90vh;
   border-radius: 8px;
+}
+
+/* Garis putus-putus saat file diseret ke halaman */
+body.sedang-drag {
+  outline: 3px dashed #4a90d9;
+  outline-offset: -10px;
 }
