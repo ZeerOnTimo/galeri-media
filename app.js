@@ -20,3 +20,27 @@ pilihFolder.addEventListener("change", () => {
     grid.appendChild(img);
   });
 });
+
+// Lightbox: tampilkan gambar besar saat gambar di grid diklik
+const lightbox = document.getElementById("lightbox");
+const lightboxGambar = document.getElementById("lightboxGambar");
+
+grid.addEventListener("click", (e) => {
+  if (e.target.tagName === "IMG") {
+    lightboxGambar.src = e.target.src;
+    lightboxGambar.alt = e.target.alt;
+    lightbox.classList.remove("tersembunyi");
+  }
+});
+
+// Klik di mana saja pada lapisan gelap untuk menutup
+lightbox.addEventListener("click", () => {
+  lightbox.classList.add("tersembunyi");
+});
+
+// Tombol Esc juga menutup
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    lightbox.classList.add("tersembunyi");
+  }
+});
