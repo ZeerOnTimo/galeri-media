@@ -158,3 +158,19 @@ body.sedang-drag {
 .bagian.tersembunyi {
   display: none;
 }
+
+/* Kolom pencarian */
+#cari {
+  width: 100%;
+  max-width: 400px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #c9d3e3;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+/* Menyembunyikan item yang tidak cocok dengan pencarian */
+.sembunyi {
+  display: none !important;
+}
