@@ -205,3 +205,22 @@ document.addEventListener("keydown", (e) => {
     tutupVideo();
   }
 });
+
+// ---------- Tab filter ----------
+const tombolTab = document.querySelectorAll("#tab button");
+const semuaBagian = document.querySelectorAll(".bagian");
+
+tombolTab.forEach((tombol) => {
+  tombol.addEventListener("click", () => {
+    const jenis = tombol.dataset.jenis;
+
+    // Tandai tab yang aktif
+    tombolTab.forEach((t) => t.classList.toggle("aktif", t === tombol));
+
+    // Tampilkan hanya bagian yang cocok (atau semuanya)
+    semuaBagian.forEach((bagian) => {
+      const cocok = jenis === "semua" || bagian.dataset.jenis === jenis;
+      bagian.classList.toggle("tersembunyi", !cocok);
+    });
+  });
+});

@@ -133,3 +133,28 @@ body.sedang-drag {
   max-width: 90vw;
   max-height: 85vh;
 }
+
+/* Tab filter */
+#tab {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+#tab button {
+  padding: 8px 16px;
+  border: 1px solid #1f5fbf;
+  border-radius: 20px;
+  background: white;
+  color: #1f5fbf;
+  cursor: pointer;
+}
+
+#tab button.aktif {
+  background: #1f5fbf;
+  color: white;
+}
+
+.bagian.tersembunyi {
+  display: none;
+}
