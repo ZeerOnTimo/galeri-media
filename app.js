@@ -4,6 +4,9 @@ const grid = document.getElementById("grid");
 const lightbox = document.getElementById("lightbox");
 const lightboxGambar = document.getElementById("lightboxGambar");
 
+const daftarLagu = document.getElementById("daftarLagu");
+const pemutar = document.getElementById("pemutar");
+
 // ---------- Tampilkan gambar di grid ----------
 function tampilkanGambar(files, tambah = false) {
   // Kosongkan grid hanya jika bukan mode "tambah"
@@ -25,6 +28,7 @@ function tampilkanGambar(files, tambah = false) {
 // Pilih folder lewat tombol
 pilihFolder.addEventListener("change", () => {
   tampilkanGambar(Array.from(pilihFolder.files));
+  tampilkanLagu(Array.from(pilihFolder.files));
 });
 
 // ---------- Drag and drop ----------
@@ -82,6 +86,7 @@ document.addEventListener("drop", async (e) => {
     semuaFile.push(...(await kumpulkanFile(entri)));
   }
   tampilkanGambar(semuaFile, true);
+  tampilkanLagu(semuaFile, true);
 });
 
 // ---------- Lightbox ----------
@@ -100,5 +105,56 @@ lightbox.addEventListener("click", () => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     lightbox.classList.add("tersembunyi");
+  }
+});
+
+// ---------- Audio ----------
+let lagu = [];        // daftar file audio
+let laguAktif = -1;   // nomor lagu yang sedang diputar
+
+function tampilkanLagu(files, tambah = false) {
+  const baru = files.filter((file) => file.type.startsWith("audio/"));
+  console.log("Ditemukan " + baru.length + " lagu");
+
+  lagu = tambah ? lagu.concat(baru) : baru;
+  laguAktif = -1;
+
+  daftarLagu.innerHTML = "";
+  lagu.forEach((file, i) => {
+    const li = document.createElement("li");
+    li.textContent = file.name;
+    li.addEventListener("click", () => putarLagu(i));
+    daftarLagu.appendChild(li);
+  });
+}
+
+function putarLagu(i) {
+  laguAktif = i;
+  pemutar.src = URL.createObjectURL(lagu[i]);
+  pemutar.play();
+
+  // Tandai lagu yang sedang diputar
+  Array.from(daftarLagu.children).forEach((li, n) => {
+    li.classList.toggle("aktif", n === i);
+  });
+}
+
+// Lagu berikutnya otomatis setelah lagu selesai
+pemutar.addEventListener("ended", () => {
+  if (laguAktif + 1 < lagu.length) {
+    putarLagu(laguAktif + 1);
+  }
+});
+
+// Tombol sebelumnya dan berikutnya
+document.getElementById("tombolBerikutnya").addEventListener("click", () => {
+  if (laguAktif + 1 < lagu.length) {
+    putarLagu(laguAktif + 1);
+  }
+});
+
+document.getElementById("tombolSebelumnya").addEventListener("click", () => {
+  if (laguAktif > 0) {
+    putarLagu(laguAktif - 1);
   }
 });
