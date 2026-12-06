@@ -177,10 +177,16 @@ function tampilkanLagu(files, tambah = false) {
     li.dataset.tanggal = file.lastModified;
     
 
-    const nama = document.createElement("span");
-    nama.textContent = file.name;
+        const cover = document.createElement("img");
+    cover.className = "coverLagu";
+    cover.alt = "";
 
-    li.append(nama, buatTombolFavorit(id, li));
+    const teks = document.createElement("span");
+    teks.className = "teksLagu";
+    teks.textContent = file.name;  // sementara pakai nama file
+
+    li.append(cover, teks, buatTombolFavorit(id, li));
+    muatMetadata(file, cover, teks);
     li.addEventListener("click", () =>
       putarLagu(Array.from(daftarLagu.children).indexOf(li))
     );
@@ -188,6 +194,29 @@ function tampilkanLagu(files, tambah = false) {
   });
 
   terapkanPencarian();
+}
+
+// Baca judul, artis, dan cover dari tag file audio
+function muatMetadata(file, cover, teks) {
+  if (!window.jsmediatags) return;  // library gagal dimuat, pakai nama file saja
+
+  window.jsmediatags.read(file, {
+    onSuccess: (hasil) => {
+      const { title, artist, picture } = hasil.tags;
+
+      if (title) {
+        teks.textContent = artist ? artist + " - " + title : title;
+      }
+
+      if (picture) {
+        const blob = new Blob([new Uint8Array(picture.data)], {
+          type: picture.format,
+        });
+        cover.src = URL.createObjectURL(blob);
+      }
+    },
+    onError: () => {},  // tidak ada tag: biarkan nama file
+  });
 }
 
 function putarLagu(i) {
