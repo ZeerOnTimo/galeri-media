@@ -174,3 +174,36 @@ body.sedang-drag {
 .sembunyi {
   display: none !important;
 }
+
+/* Tombol favorit (bintang) */
+.tombolFavorit {
+  border: none;
+  background: none;
+  color: #e0a800;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.kartuGambar,
+.kartuVideo {
+  position: relative;
+}
+
+#grid .kartuGambar img {
+  height: 200px;
+}
+
+.kartuGambar .tombolFavorit,
+.kartuVideo .tombolFavorit {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+#daftarLagu li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
