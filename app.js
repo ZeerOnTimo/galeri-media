@@ -8,10 +8,95 @@ const pemutar = document.getElementById("pemutar");
 const gridVideo = document.getElementById("gridVideo");
 const videoLayer = document.getElementById("videoLayer");
 const pemutarVideo = document.getElementById("pemutarVideo");
+const kolomCari = document.getElementById("cari");
+const hanyaFavorit = document.getElementById("hanyaFavorit");
 
-// ---------- Tampilkan gambar di grid ----------
+// ---------- Favorit (disimpan di IndexedDB) ----------
+let db = null;
+const favorit = new Set();  // kumpulan id file favorit
+
+function bukaDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("galeriMedia", 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore("favorit", { keyPath: "id" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function jalankan(mode, aksi) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("favorit", mode);
+    const req = aksi(tx.objectStore("favorit"));
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function muatFavorit() {
+  db = await bukaDB();
+  const semua = await jalankan("readonly", (s) => s.getAll());
+  semua.forEach((f) => favorit.add(f.id));
+}
+
+muatFavorit().catch((err) => console.error("IndexedDB gagal:", err));
+
+// Identitas file: nama + ukuran
+function idFile(file) {
+  return file.name + "|" + file.size;
+}
+
+async function ubahFavorit(id) {
+  if (favorit.has(id)) {
+    favorit.delete(id);
+    if (db) await jalankan("readwrite", (s) => s.delete(id));
+  } else {
+    favorit.add(id);
+    if (db) await jalankan("readwrite", (s) => s.put({ id }));
+  }
+}
+
+// Buat tombol bintang untuk sebuah item
+function buatTombolFavorit(id, item) {
+  const tombol = document.createElement("button");
+  tombol.className = "tombolFavorit";
+
+  const perbarui = () => {
+    const ya = favorit.has(id);
+    tombol.textContent = ya ? "★" : "☆";
+    item.classList.toggle("favorit", ya);
+  };
+
+  tombol.addEventListener("click", async (e) => {
+    e.stopPropagation();  // supaya tidak ikut memutar lagu atau membuka video
+    await ubahFavorit(id);
+    perbarui();
+    terapkanPencarian();
+  });
+
+  perbarui();
+  return tombol;
+}
+
+// ---------- Pencarian dan filter favorit ----------
+function terapkanPencarian() {
+  const kata = kolomCari.value.trim().toLowerCase();
+  const saringFavorit = hanyaFavorit.checked;
+
+  document.querySelectorAll("[data-nama]").forEach((el) => {
+    const cocokNama = el.dataset.nama.toLowerCase().includes(kata);
+    const cocokFavorit = !saringFavorit || favorit.has(el.dataset.id);
+    el.classList.toggle("sembunyi", !(cocokNama && cocokFavorit));
+  });
+}
+
+kolomCari.addEventListener("input", terapkanPencarian);
+hanyaFavorit.addEventListener("change", terapkanPencarian);
+
+// ---------- Gambar ----------
 function tampilkanGambar(files, tambah = false) {
-  // Kosongkan grid hanya jika bukan mode "tambah"
   if (!tambah) {
     grid.innerHTML = "";
   }
@@ -20,101 +105,26 @@ function tampilkanGambar(files, tambah = false) {
   console.log("Ditemukan " + gambar.length + " gambar");
 
   gambar.forEach((file) => {
+    const id = idFile(file);
+    const kartu = document.createElement("div");
+    kartu.className = "kartuGambar";
+    kartu.dataset.id = id;
+    kartu.dataset.nama = file.name;
+
     const img = document.createElement("img");
     img.src = URL.createObjectURL(file);
     img.alt = file.name;
-    grid.appendChild(img);
+
+    kartu.append(img, buatTombolFavorit(id, kartu));
+    grid.appendChild(kartu);
   });
+
+  terapkanPencarian();
 }
-
-// Pilih folder lewat tombol
-pilihFolder.addEventListener("change", () => {
-  tampilkanGambar(Array.from(pilihFolder.files));
-  tampilkanLagu(Array.from(pilihFolder.files));
-  tampilkanVideo(Array.from(pilihFolder.files));
-});
-
-// ---------- Drag and drop ----------
-function ambilFile(entri) {
-  return new Promise((resolve) => entri.file(resolve));
-}
-
-function bacaSatuBatch(pembaca) {
-  return new Promise((resolve) => pembaca.readEntries(resolve));
-}
-
-// Kumpulkan semua file dari sebuah file atau folder (termasuk subfolder)
-async function kumpulkanFile(entri) {
-  if (entri.isFile) {
-    return [await ambilFile(entri)];
-  }
-
-  const hasil = [];
-  const pembaca = entri.createReader();
-
-  // readEntries hanya memberi sebagian isi, jadi ulangi sampai habis
-  let batch = await bacaSatuBatch(pembaca);
-  while (batch.length > 0) {
-    for (const anak of batch) {
-      hasil.push(...(await kumpulkanFile(anak)));
-    }
-    batch = await bacaSatuBatch(pembaca);
-  }
-  return hasil;
-}
-
-// Wajib: cegah browser membuka file yang di-drop
-document.addEventListener("dragover", (e) => {
-  e.preventDefault();
-  document.body.classList.add("sedang-drag");
-});
-
-document.addEventListener("dragleave", (e) => {
-  if (e.relatedTarget === null) {
-    document.body.classList.remove("sedang-drag");
-  }
-});
-
-document.addEventListener("drop", async (e) => {
-  e.preventDefault();
-  document.body.classList.remove("sedang-drag");
-
-  // Ambil entri dulu sebelum ada "await" (kalau tidak, datanya hilang)
-  const entries = Array.from(e.dataTransfer.items)
-    .map((item) => item.webkitGetAsEntry())
-    .filter(Boolean);
-
-  const semuaFile = [];
-  for (const entri of entries) {
-    semuaFile.push(...(await kumpulkanFile(entri)));
-  }
-  tampilkanGambar(semuaFile, true);
-  tampilkanLagu(semuaFile, true);
-  tampilkanVideo(semuaFile, true);
-});
-
-// ---------- Lightbox ----------
-grid.addEventListener("click", (e) => {
-  if (e.target.tagName === "IMG") {
-    lightboxGambar.src = e.target.src;
-    lightboxGambar.alt = e.target.alt;
-    lightbox.classList.remove("tersembunyi");
-  }
-});
-
-lightbox.addEventListener("click", () => {
-  lightbox.classList.add("tersembunyi");
-});
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    lightbox.classList.add("tersembunyi");
-  }
-});
 
 // ---------- Audio ----------
-let lagu = [];        // daftar file audio
-let laguAktif = -1;   // nomor lagu yang sedang diputar
+let lagu = [];
+let laguAktif = -1;
 
 function tampilkanLagu(files, tambah = false) {
   const baru = files.filter((file) => file.type.startsWith("audio/"));
@@ -125,11 +135,20 @@ function tampilkanLagu(files, tambah = false) {
 
   daftarLagu.innerHTML = "";
   lagu.forEach((file, i) => {
+    const id = idFile(file);
     const li = document.createElement("li");
-    li.textContent = file.name;
+    li.dataset.id = id;
+    li.dataset.nama = file.name;
+
+    const nama = document.createElement("span");
+    nama.textContent = file.name;
+
+    li.append(nama, buatTombolFavorit(id, li));
     li.addEventListener("click", () => putarLagu(i));
     daftarLagu.appendChild(li);
   });
+
+  terapkanPencarian();
 }
 
 function putarLagu(i) {
@@ -137,20 +156,17 @@ function putarLagu(i) {
   pemutar.src = URL.createObjectURL(lagu[i]);
   pemutar.play();
 
-  // Tandai lagu yang sedang diputar
   Array.from(daftarLagu.children).forEach((li, n) => {
     li.classList.toggle("aktif", n === i);
   });
 }
 
-// Lagu berikutnya otomatis setelah lagu selesai
 pemutar.addEventListener("ended", () => {
   if (laguAktif + 1 < lagu.length) {
     putarLagu(laguAktif + 1);
   }
 });
 
-// Tombol sebelumnya dan berikutnya
 document.getElementById("tombolBerikutnya").addEventListener("click", () => {
   if (laguAktif + 1 < lagu.length) {
     putarLagu(laguAktif + 1);
@@ -173,12 +189,21 @@ function tampilkanVideo(files, tambah = false) {
   }
 
   daftar.forEach((file) => {
+    const id = idFile(file);
     const kartu = document.createElement("div");
     kartu.className = "kartuVideo";
-    kartu.textContent = "▶ " + file.name;
+    kartu.dataset.id = id;
+    kartu.dataset.nama = file.name;
+
+    const nama = document.createElement("span");
+    nama.textContent = "▶ " + file.name;
+
+    kartu.append(nama, buatTombolFavorit(id, kartu));
     kartu.addEventListener("click", () => bukaVideo(file));
     gridVideo.appendChild(kartu);
   });
+
+  terapkanPencarian();
 }
 
 function bukaVideo(file) {
@@ -192,16 +217,92 @@ function tutupVideo() {
   videoLayer.classList.add("tersembunyi");
 }
 
-// Klik area gelap (bukan videonya) untuk menutup
 videoLayer.addEventListener("click", (e) => {
   if (e.target === videoLayer) {
     tutupVideo();
   }
 });
 
-// Tombol Esc juga menutup video
+// ---------- Pilih folder ----------
+pilihFolder.addEventListener("change", () => {
+  const files = Array.from(pilihFolder.files);
+  tampilkanGambar(files);
+  tampilkanLagu(files);
+  tampilkanVideo(files);
+});
+
+// ---------- Drag and drop ----------
+function ambilFile(entri) {
+  return new Promise((resolve) => entri.file(resolve));
+}
+
+function bacaSatuBatch(pembaca) {
+  return new Promise((resolve) => pembaca.readEntries(resolve));
+}
+
+async function kumpulkanFile(entri) {
+  if (entri.isFile) {
+    return [await ambilFile(entri)];
+  }
+
+  const hasil = [];
+  const pembaca = entri.createReader();
+
+  let batch = await bacaSatuBatch(pembaca);
+  while (batch.length > 0) {
+    for (const anak of batch) {
+      hasil.push(...(await kumpulkanFile(anak)));
+    }
+    batch = await bacaSatuBatch(pembaca);
+  }
+  return hasil;
+}
+
+document.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  document.body.classList.add("sedang-drag");
+});
+
+document.addEventListener("dragleave", (e) => {
+  if (e.relatedTarget === null) {
+    document.body.classList.remove("sedang-drag");
+  }
+});
+
+document.addEventListener("drop", async (e) => {
+  e.preventDefault();
+  document.body.classList.remove("sedang-drag");
+
+  const entries = Array.from(e.dataTransfer.items)
+    .map((item) => item.webkitGetAsEntry())
+    .filter(Boolean);
+
+  const semuaFile = [];
+  for (const entri of entries) {
+    semuaFile.push(...(await kumpulkanFile(entri)));
+  }
+
+  tampilkanGambar(semuaFile, true);
+  tampilkanLagu(semuaFile, true);
+  tampilkanVideo(semuaFile, true);
+});
+
+// ---------- Lightbox gambar ----------
+grid.addEventListener("click", (e) => {
+  if (e.target.tagName === "IMG") {
+    lightboxGambar.src = e.target.src;
+    lightboxGambar.alt = e.target.alt;
+    lightbox.classList.remove("tersembunyi");
+  }
+});
+
+lightbox.addEventListener("click", () => {
+  lightbox.classList.add("tersembunyi");
+});
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    lightbox.classList.add("tersembunyi");
     tutupVideo();
   }
 });
@@ -213,33 +314,11 @@ const semuaBagian = document.querySelectorAll(".bagian");
 tombolTab.forEach((tombol) => {
   tombol.addEventListener("click", () => {
     const jenis = tombol.dataset.jenis;
-
-    // Tandai tab yang aktif
     tombolTab.forEach((t) => t.classList.toggle("aktif", t === tombol));
 
-    // Tampilkan hanya bagian yang cocok (atau semuanya)
     semuaBagian.forEach((bagian) => {
       const cocok = jenis === "semua" || bagian.dataset.jenis === jenis;
       bagian.classList.toggle("tersembunyi", !cocok);
     });
   });
 });
-
-// ---------- Pencarian ----------
-const kolomCari = document.getElementById("cari");
-
-function terapkanPencarian() {
-  const kata = kolomCari.value.trim().toLowerCase();
-
-  // Kumpulkan semua item: gambar, lagu, dan kartu video
-  const gambar = Array.from(grid.children).map((el) => [el, el.alt]);
-  const lagu = Array.from(daftarLagu.children).map((el) => [el, el.textContent]);
-  const video = Array.from(gridVideo.children).map((el) => [el, el.textContent]);
-
-  [...gambar, ...lagu, ...video].forEach(([el, nama]) => {
-    const cocok = nama.toLowerCase().includes(kata);
-    el.classList.toggle("sembunyi", !cocok);
-  });
-}
-
-kolomCari.addEventListener("input", terapkanPencarian);
