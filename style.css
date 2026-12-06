@@ -47,3 +47,28 @@ body.sedang-drag {
   outline: 3px dashed #4a90d9;
   outline-offset: -10px;
 }
+
+#daftarLagu {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+#daftarLagu li {
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#daftarLagu li:hover {
+  background: #eef3fb;
+}
+
+#daftarLagu li.aktif {
+  background: #1f5fbf;
+  color: white;
+}
+
+#pemutar {
+  width: 100%;
+}
