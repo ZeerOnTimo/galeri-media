@@ -12,33 +12,44 @@
   <!-- Tombol untuk memilih folder dari komputer -->
   <input type="file" id="pilihFolder" webkitdirectory multiple>
 
-  <!-- Tempat gambar akan ditampilkan nanti -->
-  <div id="grid"></div>
-
-    <!-- Bagian musik -->
-  <h2>Musik</h2>
-  <ul id="daftarLagu"></ul>
-  <audio id="pemutar" controls></audio>
-  
-    <div id="kontrolLagu">
-    <button id="tombolSebelumnya">⏮ Sebelumnya</button>
-    <button id="tombolBerikutnya">Berikutnya ⏭</button>
+  <!-- Tab filter -->
+  <div id="tab">
+    <button class="aktif" data-jenis="semua">Semua</button>
+    <button data-jenis="gambar">Gambar</button>
+    <button data-jenis="audio">Audio</button>
+    <button data-jenis="video">Video</button>
   </div>
 
-    <!-- Bagian video -->
-  <h2>Video</h2>
-  <div id="gridVideo"></div>
+  <section class="bagian" data-jenis="gambar">
+    <h2>Gambar</h2>
+    <div id="grid"></div>
+  </section>
 
-    <!-- Lapisan gelap untuk menampilkan gambar besar -->
+  <section class="bagian" data-jenis="audio">
+    <h2>Musik</h2>
+    <ul id="daftarLagu"></ul>
+    <audio id="pemutar" controls></audio>
+    <div id="kontrolLagu">
+      <button id="tombolSebelumnya">⏮ Sebelumnya</button>
+      <button id="tombolBerikutnya">Berikutnya ⏭</button>
+    </div>
+  </section>
+
+  <section class="bagian" data-jenis="video">
+    <h2>Video</h2>
+    <div id="gridVideo"></div>
+  </section>
+
+  <!-- Lapisan gelap untuk menampilkan gambar besar -->
   <div id="lightbox" class="tersembunyi">
     <img id="lightboxGambar" alt="">
   </div>
 
-    <!-- Lapisan gelap untuk memutar video -->
+  <!-- Lapisan gelap untuk memutar video -->
   <div id="videoLayer" class="tersembunyi">
     <video id="pemutarVideo" controls></video>
   </div>
-  
+
   <script src="app.js"></script>
 </body>
 </html>
