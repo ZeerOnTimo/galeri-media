@@ -72,3 +72,22 @@ body.sedang-drag {
 #pemutar {
   width: 100%;
 }
+
+#kontrolLagu {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#kontrolLagu button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #1f5fbf;
+  color: white;
+  cursor: pointer;
+}
+
+#kontrolLagu button:hover {
+  background: #174a96;
+}

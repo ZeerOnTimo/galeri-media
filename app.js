@@ -145,3 +145,16 @@ pemutar.addEventListener("ended", () => {
     putarLagu(laguAktif + 1);
   }
 });
+
+// Tombol sebelumnya dan berikutnya
+document.getElementById("tombolBerikutnya").addEventListener("click", () => {
+  if (laguAktif + 1 < lagu.length) {
+    putarLagu(laguAktif + 1);
+  }
+});
+
+document.getElementById("tombolSebelumnya").addEventListener("click", () => {
+  if (laguAktif > 0) {
+    putarLagu(laguAktif - 1);
+  }
+});
