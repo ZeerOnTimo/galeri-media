@@ -10,6 +10,7 @@ const videoLayer = document.getElementById("videoLayer");
 const pemutarVideo = document.getElementById("pemutarVideo");
 const kolomCari = document.getElementById("cari");
 const hanyaFavorit = document.getElementById("hanyaFavorit");
+const pilihUrutan = document.getElementById("urutkan");
 
 // ---------- Favorit (disimpan di IndexedDB) ----------
 let db = null;
@@ -82,6 +83,7 @@ function buatTombolFavorit(id, item) {
 
 // ---------- Pencarian dan filter favorit ----------
 function terapkanPencarian() {
+  urutkan();
   const kata = kolomCari.value.trim().toLowerCase();
   const saringFavorit = hanyaFavorit.checked;
 
@@ -91,6 +93,35 @@ function terapkanPencarian() {
     el.classList.toggle("sembunyi", !(cocokNama && cocokFavorit));
   });
 }
+
+// ---------- Pengurutan ----------
+const pembanding = {
+  "nama-naik": (a, b) =>
+    a.dataset.nama.localeCompare(b.dataset.nama, "id", { numeric: true }),
+  "nama-turun": (a, b) =>
+    b.dataset.nama.localeCompare(a.dataset.nama, "id", { numeric: true }),
+  "ukuran-turun": (a, b) => b.dataset.ukuran - a.dataset.ukuran,
+  "ukuran-naik": (a, b) => a.dataset.ukuran - b.dataset.ukuran,
+  "baru": (a, b) => b.dataset.tanggal - a.dataset.tanggal,
+  "lama": (a, b) => a.dataset.tanggal - b.dataset.tanggal,
+};
+
+function urutkan() {
+  const banding = pembanding[pilihUrutan.value];
+
+  [grid, daftarLagu, gridVideo].forEach((wadah) => {
+    Array.from(wadah.children)
+      .sort(banding)
+      .forEach((el) => wadah.appendChild(el));
+  });
+
+  // Selaraskan daftar lagu dengan urutan yang baru
+  const semuaLi = Array.from(daftarLagu.children);
+  lagu = semuaLi.map((el) => el.berkas);
+  laguAktif = semuaLi.findIndex((el) => el.classList.contains("aktif"));
+}
+
+pilihUrutan.addEventListener("change", urutkan);
 
 kolomCari.addEventListener("input", terapkanPencarian);
 hanyaFavorit.addEventListener("change", terapkanPencarian);
@@ -110,6 +141,8 @@ function tampilkanGambar(files, tambah = false) {
     kartu.className = "kartuGambar";
     kartu.dataset.id = id;
     kartu.dataset.nama = file.name;
+    kartu.dataset.ukuran = file.size;
+    kartu.dataset.tanggal = file.lastModified;
 
     const img = document.createElement("img");
     img.src = URL.createObjectURL(file);
@@ -139,12 +172,18 @@ function tampilkanLagu(files, tambah = false) {
     const li = document.createElement("li");
     li.dataset.id = id;
     li.dataset.nama = file.name;
+    li.berkas = file;  // simpan file di elemennya
+    li.dataset.ukuran = file.size;
+    li.dataset.tanggal = file.lastModified;
+    
 
     const nama = document.createElement("span");
     nama.textContent = file.name;
 
     li.append(nama, buatTombolFavorit(id, li));
-    li.addEventListener("click", () => putarLagu(i));
+    li.addEventListener("click", () =>
+      putarLagu(Array.from(daftarLagu.children).indexOf(li))
+    );
     daftarLagu.appendChild(li);
   });
 
@@ -194,6 +233,8 @@ function tampilkanVideo(files, tambah = false) {
     kartu.className = "kartuVideo";
     kartu.dataset.id = id;
     kartu.dataset.nama = file.name;
+    kartu.dataset.ukuran = file.size;
+    kartu.dataset.tanggal = file.lastModified;
 
     const nama = document.createElement("span");
     nama.textContent = "▶ " + file.name;
