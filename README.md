@@ -2,6 +2,10 @@
 
 Proyek pribadi untuk belajar coding: galeri untuk gambar, musik, dan video yang berjalan di browser dan membaca file dari komputer sendiri.
 
+## Coba langsung
+
+https://zeerontimo.github.io/galeri-media/
+
 ## Rencana fitur
 
 - Galeri gambar dengan tampilan grid
