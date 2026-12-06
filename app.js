@@ -3,9 +3,11 @@ const pilihFolder = document.getElementById("pilihFolder");
 const grid = document.getElementById("grid");
 const lightbox = document.getElementById("lightbox");
 const lightboxGambar = document.getElementById("lightboxGambar");
-
 const daftarLagu = document.getElementById("daftarLagu");
 const pemutar = document.getElementById("pemutar");
+const gridVideo = document.getElementById("gridVideo");
+const videoLayer = document.getElementById("videoLayer");
+const pemutarVideo = document.getElementById("pemutarVideo");
 
 // ---------- Tampilkan gambar di grid ----------
 function tampilkanGambar(files, tambah = false) {
@@ -29,6 +31,7 @@ function tampilkanGambar(files, tambah = false) {
 pilihFolder.addEventListener("change", () => {
   tampilkanGambar(Array.from(pilihFolder.files));
   tampilkanLagu(Array.from(pilihFolder.files));
+  tampilkanVideo(Array.from(pilihFolder.files));
 });
 
 // ---------- Drag and drop ----------
@@ -87,6 +90,7 @@ document.addEventListener("drop", async (e) => {
   }
   tampilkanGambar(semuaFile, true);
   tampilkanLagu(semuaFile, true);
+  tampilkanVideo(semuaFile, true);
 });
 
 // ---------- Lightbox ----------
@@ -156,5 +160,48 @@ document.getElementById("tombolBerikutnya").addEventListener("click", () => {
 document.getElementById("tombolSebelumnya").addEventListener("click", () => {
   if (laguAktif > 0) {
     putarLagu(laguAktif - 1);
+  }
+});
+
+// ---------- Video ----------
+function tampilkanVideo(files, tambah = false) {
+  const daftar = files.filter((file) => file.type.startsWith("video/"));
+  console.log("Ditemukan " + daftar.length + " video");
+
+  if (!tambah) {
+    gridVideo.innerHTML = "";
+  }
+
+  daftar.forEach((file) => {
+    const kartu = document.createElement("div");
+    kartu.className = "kartuVideo";
+    kartu.textContent = "▶ " + file.name;
+    kartu.addEventListener("click", () => bukaVideo(file));
+    gridVideo.appendChild(kartu);
+  });
+}
+
+function bukaVideo(file) {
+  pemutarVideo.src = URL.createObjectURL(file);
+  videoLayer.classList.remove("tersembunyi");
+  pemutarVideo.play();
+}
+
+function tutupVideo() {
+  pemutarVideo.pause();
+  videoLayer.classList.add("tersembunyi");
+}
+
+// Klik area gelap (bukan videonya) untuk menutup
+videoLayer.addEventListener("click", (e) => {
+  if (e.target === videoLayer) {
+    tutupVideo();
+  }
+});
+
+// Tombol Esc juga menutup video
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    tutupVideo();
   }
 });

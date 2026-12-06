@@ -91,3 +91,45 @@ body.sedang-drag {
 #kontrolLagu button:hover {
   background: #174a96;
 }
+
+/* Grid video */
+#gridVideo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.kartuVideo {
+  padding: 40px 12px;
+  border-radius: 8px;
+  background: #1b2430;
+  color: white;
+  text-align: center;
+  cursor: pointer;
+  word-break: break-word;
+}
+
+.kartuVideo:hover {
+  background: #1f5fbf;
+}
+
+/* Lapisan pemutar video */
+#videoLayer {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+#videoLayer.tersembunyi {
+  display: none;
+}
+
+#pemutarVideo {
+  max-width: 90vw;
+  max-height: 85vh;
+}
