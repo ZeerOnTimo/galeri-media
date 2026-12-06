@@ -207,3 +207,10 @@ body.sedang-drag {
   align-items: center;
 }
 
+#urutkan {
+  padding: 6px 10px;
+  margin-left: 8px;
+  border: 1px solid #c9d3e3;
+  border-radius: 6px;
+}
+
