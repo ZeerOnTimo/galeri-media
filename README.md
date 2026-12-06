@@ -13,6 +13,19 @@ Proyek pribadi untuk belajar coding: galeri untuk gambar, musik, dan video yang 
 
 Buka `index.html` di browser, atau gunakan ekstensi Live Server di VS Code.
 
+## Fitur
+
+- Pilih folder atau seret dan lepas file ke halaman
+- Galeri gambar dengan grid responsif dan lightbox
+- Pemutar audio dengan daftar lagu, cover album, dan tombol berikutnya
+- Pemutar video
+- Tab filter, pencarian, dan pengurutan
+- Favorit yang tersimpan di IndexedDB
+
 ## Status
 
 Dalam pengembangan (masih belajar).
+
+## Tampilan
+
+![Tampilan Galeri Media Lokal](screenshots/Screenshot1.png)
