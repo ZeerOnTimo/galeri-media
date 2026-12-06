@@ -224,3 +224,22 @@ tombolTab.forEach((tombol) => {
     });
   });
 });
+
+// ---------- Pencarian ----------
+const kolomCari = document.getElementById("cari");
+
+function terapkanPencarian() {
+  const kata = kolomCari.value.trim().toLowerCase();
+
+  // Kumpulkan semua item: gambar, lagu, dan kartu video
+  const gambar = Array.from(grid.children).map((el) => [el, el.alt]);
+  const lagu = Array.from(daftarLagu.children).map((el) => [el, el.textContent]);
+  const video = Array.from(gridVideo.children).map((el) => [el, el.textContent]);
+
+  [...gambar, ...lagu, ...video].forEach(([el, nama]) => {
+    const cocok = nama.toLowerCase().includes(kata);
+    el.classList.toggle("sembunyi", !cocok);
+  });
+}
+
+kolomCari.addEventListener("input", terapkanPencarian);
